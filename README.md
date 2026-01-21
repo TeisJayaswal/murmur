@@ -1,0 +1,217 @@
+# Meeting Recorder
+
+A macOS menu bar app for recording meetings and transcribing them locally using Whisper, with Claude Code integration for AI-powered analysis.
+
+## Features
+
+- **Menu bar app** - Quick access to start/stop recording
+- **System audio capture** - Records meeting audio using ScreenCaptureKit
+- **Local transcription** - Uses faster-whisper for offline transcription
+- **Claude Code commands** - AI analysis of transcripts to extract summaries and action items
+- **Auto-transcription** - Optionally transcribe immediately after recording
+
+## Requirements
+
+- macOS 12.3+ (for ScreenCaptureKit)
+- Python 3.10+
+- Screen Recording permission
+
+## Installation
+
+1. Clone this repository:
+   ```bash
+   git clone https://github.com/yourusername/meeting-recorder.git
+   cd meeting-recorder
+   ```
+
+2. Create a virtual environment and install dependencies:
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate
+   pip install -r requirements.txt
+   ```
+
+3. For development, install dev dependencies:
+   ```bash
+   pip install -r requirements-dev.txt
+   ```
+
+## Usage
+
+### Running the Menu Bar App
+
+```bash
+python -m src.app
+```
+
+Or after installation:
+```bash
+meeting-recorder
+```
+
+### Menu Bar Options
+
+- **Start/Stop Recording** - Toggle recording
+- **Open Recordings** - Open the recordings folder in Finder
+- **Recent Recordings** - Quick access to recent meetings
+- **Settings** - Open configuration directory
+
+### Claude Code Commands
+
+After recording, use Claude Code commands to analyze your meetings:
+
+#### Analyze Meeting
+
+```
+/analyze-meeting recordings/2024-01-15-1000/
+```
+
+This generates a structured summary including:
+- Executive summary
+- Key discussion points
+- Action items with owners and deadlines
+- Decisions made
+- Open questions
+
+#### Cleanup Recordings
+
+```
+/cleanup-recordings
+```
+
+Deletes old audio files (>7 days) while preserving transcripts and summaries to save disk space.
+
+## Project Structure
+
+```
+meeting-recorder/
+├── .claude/commands/           # Claude Code commands
+│   ├── analyze-meeting.md      # AI analysis command
+│   └── cleanup-recordings.md   # Cleanup command
+├── src/
+│   ├── app.py                  # Menu bar application
+│   ├── recorder.py             # Audio recording (ScreenCaptureKit)
+│   ├── transcriber.py          # Whisper transcription
+│   ├── storage.py              # File management
+│   └── config.py               # Configuration
+├── tests/                      # Test suite
+├── recordings/                 # Meeting recordings
+│   └── YYYY-MM-DD-HHMM/       # Meeting folder
+│       ├── recording.m4a       # Audio file
+│       ├── transcript.txt      # Transcription
+│       └── summary.md          # AI summary
+├── resources/                  # App resources
+├── requirements.txt
+└── requirements-dev.txt
+```
+
+## Configuration
+
+Configuration is stored in `~/.meetingrecorder/config.json`:
+
+```json
+{
+    "hotkey": "cmd+shift+r",
+    "whisper_model": "base",
+    "output_dir": "~/MeetingRecorder",
+    "auto_transcribe": true,
+    "auto_analyze": false
+}
+```
+
+### Options
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `hotkey` | `cmd+shift+r` | Global hotkey to toggle recording |
+| `whisper_model` | `base` | Whisper model size (tiny/base/small/medium/large) |
+| `output_dir` | `~/MeetingRecorder` | Where to store recordings |
+| `auto_transcribe` | `true` | Transcribe immediately after recording |
+| `auto_analyze` | `false` | Run AI analysis after transcription |
+
+## Development
+
+### Running Tests
+
+```bash
+# Run all tests
+pytest
+
+# Run with coverage
+pytest --cov=src
+
+# Run specific test file
+pytest tests/test_storage.py
+
+# Watch mode (auto-rerun)
+ptw
+```
+
+### Test Coverage
+
+The project follows TDD principles with comprehensive test coverage:
+- `test_storage.py` - File operations and folder management
+- `test_config.py` - Configuration loading/saving
+- `test_transcriber.py` - Whisper integration
+- `test_recorder.py` - Audio capture (mocked)
+- `test_app.py` - Menu bar application
+
+## Permissions
+
+The app requires the following macOS permissions:
+
+1. **Screen Recording** - Required for capturing system audio via ScreenCaptureKit
+2. **Microphone** (optional) - For capturing your voice
+3. **Accessibility** (optional) - For global hotkey support
+
+Grant permissions in System Settings > Privacy & Security.
+
+## Sample Output
+
+After running `/analyze-meeting`, a `summary.md` file is created:
+
+```markdown
+# Meeting: Project Standup
+**Date:** 2024-01-15 10:00 AM
+**Duration:** 23 minutes
+**Participants:** Alice, Bob, Charlie
+
+## Summary
+The team discussed Q1 roadmap priorities...
+
+## Key Points
+- Backend API migration is 80% complete
+- Design review scheduled for Thursday
+
+## Action Items
+- [ ] **Alice**: Finish API documentation by Friday
+- [ ] **Bob**: Schedule design review meeting
+- [ ] **Charlie**: Follow up with finance on budget
+
+## Decisions
+- Agreed to postpone mobile release to Q2
+
+---
+*Generated by Meeting Recorder*
+```
+
+## Troubleshooting
+
+### "Screen Recording permission required"
+
+Go to System Settings > Privacy & Security > Screen Recording and enable the terminal or Python app.
+
+### Transcription is slow
+
+Try a smaller Whisper model:
+```json
+{"whisper_model": "tiny"}
+```
+
+### Audio not capturing
+
+Ensure you've granted Screen Recording permission and restarted the app.
+
+## License
+
+MIT License

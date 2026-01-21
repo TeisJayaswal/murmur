@@ -1,0 +1,7 @@
+# Menu bar app dependencies
+rumps>=0.4.0                          # Menu bar app framework
+pyobjc-framework-ScreenCaptureKit     # System audio capture (macOS 12.3+)
+pyobjc-framework-AVFoundation         # Audio/video handling
+faster-whisper>=0.10.0                # Local transcription
+pynput>=1.7.6                         # Global hotkeys
+python-dotenv>=1.0.0                  # Config management

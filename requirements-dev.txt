@@ -1,0 +1,14 @@
+# Development and testing dependencies
+-r requirements.txt
+
+# Testing
+pytest>=8.0.0
+pytest-cov>=4.0.0                     # Coverage reports
+pytest-watch>=4.2.0                   # Auto-rerun on file changes
+pytest-mock>=3.12.0                   # Mocking utilities
+
+# Code quality
+ruff>=0.1.0                           # Linting and formatting
+
+# Packaging (optional)
+py2app>=0.28.0                        # Build standalone .app
