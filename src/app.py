@@ -34,7 +34,7 @@ class MeetingRecorderApp:
         Args:
             recordings_dir: Directory for recordings (default: ./recordings)
         """
-        self.name = "Meeting Recorder"
+        self.name = "Murmur"
         self.recordings_dir = recordings_dir or get_recordings_dir()
         self.config = load_config(get_config_dir())
 
@@ -64,15 +64,11 @@ class MeetingRecorderApp:
         )
 
         # Build menu
-        self._record_menu_item = rumps.MenuItem("Start Recording", callback=self.toggle_recording)
-        self._status_menu_item = rumps.MenuItem("Status: Ready")
-        self._status_menu_item.set_callback(None)  # Not clickable
+        self._record_menu_item = rumps.MenuItem("Toggle Recording", callback=self.toggle_recording)
 
         self._app.menu = [
             self._record_menu_item,
             None,  # Separator
-            self._status_menu_item,
-            None,
             rumps.MenuItem("Open Recordings", callback=self.open_recordings),
             self._build_recent_menu(),
             None,
@@ -175,10 +171,8 @@ class MeetingRecorderApp:
         self._timer.start()
 
     def _timer_callback(self, _) -> None:
-        """Timer callback to update status."""
+        """Timer callback to update recording duration in menu bar."""
         if self.is_recording:
-            self._update_status()
-            # Update menu bar title to show duration
             duration = format_timestamp(self.recorder.duration)
             self._app.title = f"🔴 {duration}"
         else:
@@ -192,44 +186,40 @@ class MeetingRecorderApp:
         if rumps:
             self._app.title = "🎙"
 
-    def toggle_recording(self, _) -> None:
+    def toggle_recording(self, sender) -> None:
         """Toggle recording on/off."""
         if self.is_recording:
-            self.stop_recording(_)
+            self.stop_recording(sender)
         else:
-            self.start_recording(_)
+            self.start_recording(sender)
 
-    def start_recording(self, _) -> None:
+    def start_recording(self, sender) -> None:
         """Start recording."""
         try:
             self.recorder.start_recording()
-            # Update UI immediately - access menu item through app menu
-            if self._app and "Start Recording" in self._app.menu:
-                self._app.menu["Start Recording"].title = "Stop Recording"
+            # Update icon to show recording state
             if self._app:
-                self._app.title = "🔴"
+                self._app.title = "🔴 REC"
             self._start_status_timer()
             if rumps:
                 rumps.notification(
-                    title="Meeting Recorder",
+                    title="Murmur",
                     subtitle="Recording started",
                     message="Click the menu bar icon to stop recording.",
                 )
         except Exception as e:
             if rumps:
                 rumps.notification(
-                    title="Meeting Recorder",
+                    title="Murmur",
                     subtitle="Error",
                     message=str(e),
                 )
 
-    def stop_recording(self, _) -> None:
+    def stop_recording(self, sender) -> None:
         """Stop recording and optionally transcribe."""
         try:
-            # Update UI immediately - access menu item through app menu
+            # Update icon back to idle
             self._stop_status_timer()
-            if self._app and "Stop Recording" in self._app.menu:
-                self._app.menu["Stop Recording"].title = "Start Recording"
             if self._app:
                 self._app.title = "🎙"
 
@@ -237,7 +227,7 @@ class MeetingRecorderApp:
 
             if rumps:
                 rumps.notification(
-                    title="Meeting Recorder",
+                    title="Murmur",
                     subtitle="Recording saved",
                     message=f"Saved to {audio_path.parent.name}",
                 )
@@ -249,7 +239,7 @@ class MeetingRecorderApp:
         except Exception as e:
             if rumps:
                 rumps.notification(
-                    title="Meeting Recorder",
+                    title="Murmur",
                     subtitle="Error",
                     message=str(e),
                 )
@@ -264,14 +254,14 @@ class MeetingRecorderApp:
 
                 if rumps:
                     rumps.notification(
-                        title="Meeting Recorder",
+                        title="Murmur",
                         subtitle="Transcription complete",
                         message=f"Saved to {transcript_path.name}",
                     )
             except Exception as e:
                 if rumps:
                     rumps.notification(
-                        title="Meeting Recorder",
+                        title="Murmur",
                         subtitle="Transcription failed",
                         message=str(e),
                     )

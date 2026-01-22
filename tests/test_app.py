@@ -18,7 +18,7 @@ class TestMeetingRecorderApp:
                 with patch("src.app.Transcriber"):
                     app = MeetingRecorderApp()
 
-                    assert app.name == "Meeting Recorder"
+                    assert app.name == "Murmur"
 
     def test_app_has_menu_items(self):
         """App should have expected menu items."""
