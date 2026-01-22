@@ -173,7 +173,7 @@ class TestRecorderCallbacks:
 
     def test_on_error_callback(self, recordings_dir):
         """Should call on_error when an error occurs."""
-        with patch("src.recorder.subprocess.Popen") as mock_popen:
+        with patch("subprocess.Popen") as mock_popen:
             # Simulate an error during capture setup
             mock_popen.side_effect = Exception("Test error")
 
