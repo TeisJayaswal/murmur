@@ -1,216 +1,336 @@
-# Meeting Recorder
+# Murmur
 
-A macOS menu bar app for recording meetings and transcribing them locally using Whisper, with Claude Code integration for AI-powered analysis.
+A macOS menu bar app that quietly records your meetings, transcribes them locally with Whisper, and generates AI summaries.
 
-## Features
+**Features:**
+- 🎙️ **One-click recording** from menu bar
+- 🔊 **Captures system audio** (meeting participants) + your microphone
+- 🤖 **Local transcription** using Whisper (free, offline, private)
+- 📝 **AI summaries** via Claude Code
 
-- **Menu bar app** - Quick access to start/stop recording
-- **System audio capture** - Records meeting audio using ScreenCaptureKit
-- **Local transcription** - Uses faster-whisper for offline transcription
-- **Claude Code commands** - AI analysis of transcripts to extract summaries and action items
-- **Auto-transcription** - Optionally transcribe immediately after recording
+---
 
-## Requirements
+## Quick Start
 
-- macOS 12.3+ (for ScreenCaptureKit)
-- Python 3.10+
-- Screen Recording permission
+```bash
+# 1. Clone and install
+git clone https://github.com/TeisJayaswal/murmur.git
+cd murmur
+pip3 install -r requirements.txt
 
-## Installation
+# 2. Install system dependencies
+brew install ffmpeg
+brew install blackhole-2ch  # Requires password, then REBOOT
 
-1. Clone this repository:
+# 3. Configure audio (see detailed steps below)
+
+# 4. Run the app
+python3 -m src.app
+```
+
+---
+
+## Detailed Setup Guide
+
+### Step 1: Install Python Dependencies
+
+```bash
+cd meeting-recorder
+pip3 install -r requirements.txt
+```
+
+This installs:
+- `rumps` - Menu bar app framework
+- `faster-whisper` - Local speech-to-text (runs on your Mac, free)
+- `pyobjc` frameworks - macOS integration
+
+### Step 2: Install FFmpeg
+
+FFmpeg handles the audio recording.
+
+```bash
+brew install ffmpeg
+```
+
+### Step 3: Install BlackHole (for System Audio)
+
+BlackHole is a free virtual audio driver that lets you capture system audio (what you hear from Zoom, Meet, etc.).
+
+```bash
+brew install blackhole-2ch
+```
+
+⚠️ **Important:** You'll be prompted for your password. After installation, **you must reboot your Mac** for BlackHole to be available.
+
+### Step 4: Configure Multi-Output Device
+
+This step routes audio to BOTH your headphones/speakers AND BlackHole (so we can record it).
+
+1. **Open Audio MIDI Setup:**
    ```bash
-   git clone https://github.com/yourusername/meeting-recorder.git
-   cd meeting-recorder
+   open -a "Audio MIDI Setup"
    ```
 
-2. Create a virtual environment and install dependencies:
-   ```bash
-   python3 -m venv venv
-   source venv/bin/activate
-   pip install -r requirements.txt
+2. **Create Multi-Output Device:**
+   - Click the **+** button (bottom-left corner)
+   - Select **"Create Multi-Output Device"**
+
+3. **Configure the device:**
+   - ✅ Check **BlackHole 2ch**
+   - ✅ Check your output device (e.g., **MacBook Pro Speakers** or **Your Headphones**)
+   - Make sure your headphones/speakers are listed **FIRST** (drag to reorder if needed)
+
+   It should look like this:
+   ```
+   ☑ MacBook Pro Speakers (or your headphones)
+   ☑ BlackHole 2ch
    ```
 
-3. For development, install dev dependencies:
-   ```bash
-   pip install -r requirements-dev.txt
-   ```
+4. **Set as default output:**
+   - Right-click on "Multi-Output Device"
+   - Select **"Use This Device For Sound Output"**
+
+   Alternatively: System Settings → Sound → Output → Select "Multi-Output Device"
+
+### Step 5: Verify Audio Setup
+
+Run this to confirm BlackHole is available:
+
+```bash
+ffmpeg -f avfoundation -list_devices true -i "" 2>&1 | grep -E "BlackHole|Microphone"
+```
+
+You should see:
+```
+[AVFoundation indev] [0] BlackHole 2ch
+[AVFoundation indev] [1] MacBook Pro Microphone
+```
+
+### Step 6: Run the App
+
+```bash
+python3 -m src.app
+```
+
+Look for the **🎙️ microphone emoji** in your menu bar (top-right of screen).
+
+---
 
 ## Usage
 
-### Running the Menu Bar App
+### Recording a Meeting
 
-```bash
-python -m src.app
+1. Click **🎙️** in the menu bar
+2. Click **"Start Recording"**
+3. The icon changes to **🔴** with a timer
+4. Have your meeting (Zoom, Google Meet, FaceTime, etc.)
+5. Click **🔴** → **"Stop Recording"**
+6. Recording is saved and automatically transcribed
+
+### Finding Your Recordings
+
+Recordings are saved to `recordings/` folder:
+
+```
+recordings/
+└── 2024-01-15-1000/
+    ├── recording.m4a    # Audio file
+    ├── transcript.txt   # Auto-generated transcript
+    └── summary.md       # AI summary (after running /analyze-meeting)
 ```
 
-Or after installation:
+Or click **"Open Recordings"** in the menu bar app.
+
+### Analyzing Meetings with Claude
+
+After recording, use Claude Code to generate summaries:
+
 ```bash
-meeting-recorder
+cd meeting-recorder
+claude
 ```
 
-### Menu Bar Options
-
-- **Start/Stop Recording** - Toggle recording
-- **Open Recordings** - Open the recordings folder in Finder
-- **Recent Recordings** - Quick access to recent meetings
-- **Settings** - Open configuration directory
-
-### Claude Code Commands
-
-After recording, use Claude Code commands to analyze your meetings:
-
-#### Analyze Meeting
-
+Then run:
 ```
 /analyze-meeting recordings/2024-01-15-1000/
 ```
 
-This generates a structured summary including:
+This generates a `summary.md` with:
 - Executive summary
 - Key discussion points
-- Action items with owners and deadlines
+- Action items with owners
 - Decisions made
 - Open questions
 
-#### Cleanup Recordings
+### Cleaning Up Old Recordings
+
+To delete old audio files (keeping transcripts):
 
 ```
 /cleanup-recordings
 ```
 
-Deletes old audio files (>7 days) while preserving transcripts and summaries to save disk space.
+---
 
-## Project Structure
+## Troubleshooting
 
+### "BlackHole not found" or no system audio
+
+1. Make sure you rebooted after installing BlackHole
+2. Check that Multi-Output Device is set as your sound output
+3. Verify BlackHole appears in: `ffmpeg -f avfoundation -list_devices true -i ""`
+
+### Audio feedback/screeching
+
+This happens if your headphones' microphone picks up the audio output. The app uses your **MacBook's built-in microphone** by default to avoid this. If you're using external speakers, feedback may occur.
+
+### Recording works but no system audio captured
+
+Make sure your system output is set to "Multi-Output Device", not directly to your headphones/speakers.
+
+System Settings → Sound → Output → **Multi-Output Device**
+
+### App doesn't appear in menu bar
+
+The app shows a 🎙️ emoji in the menu bar. If you have many menu bar icons, it might be hidden. Try closing other menu bar apps.
+
+### Transcription is slow
+
+The default Whisper model is "base" which balances speed and accuracy. For faster (less accurate) transcription:
+
+Edit `~/.meetingrecorder/config.json`:
+```json
+{
+    "whisper_model": "tiny"
+}
 ```
-meeting-recorder/
-├── .claude/commands/           # Claude Code commands
-│   ├── analyze-meeting.md      # AI analysis command
-│   └── cleanup-recordings.md   # Cleanup command
-├── src/
-│   ├── app.py                  # Menu bar application
-│   ├── recorder.py             # Audio recording (ScreenCaptureKit)
-│   ├── transcriber.py          # Whisper transcription
-│   ├── storage.py              # File management
-│   └── config.py               # Configuration
-├── tests/                      # Test suite
-├── recordings/                 # Meeting recordings
-│   └── YYYY-MM-DD-HHMM/       # Meeting folder
-│       ├── recording.m4a       # Audio file
-│       ├── transcript.txt      # Transcription
-│       └── summary.md          # AI summary
-├── resources/                  # App resources
-├── requirements.txt
-└── requirements-dev.txt
-```
+
+Models (slowest to fastest): `large` → `medium` → `small` → `base` → `tiny`
+
+### "Permission denied" errors
+
+The app needs **Microphone** permission. Go to:
+System Settings → Privacy & Security → Microphone → Enable for Terminal/Python
+
+---
 
 ## Configuration
 
-Configuration is stored in `~/.meetingrecorder/config.json`:
+Settings are stored in `~/.meetingrecorder/config.json`:
 
 ```json
 {
     "hotkey": "cmd+shift+r",
     "whisper_model": "base",
-    "output_dir": "~/MeetingRecorder",
     "auto_transcribe": true,
     "auto_analyze": false
 }
 ```
 
-### Options
-
 | Option | Default | Description |
 |--------|---------|-------------|
-| `hotkey` | `cmd+shift+r` | Global hotkey to toggle recording |
-| `whisper_model` | `base` | Whisper model size (tiny/base/small/medium/large) |
-| `output_dir` | `~/MeetingRecorder` | Where to store recordings |
-| `auto_transcribe` | `true` | Transcribe immediately after recording |
-| `auto_analyze` | `false` | Run AI analysis after transcription |
+| `whisper_model` | `base` | Whisper model size: `tiny`, `base`, `small`, `medium`, `large` |
+| `auto_transcribe` | `true` | Automatically transcribe after recording |
+| `auto_analyze` | `false` | Automatically run AI analysis after transcription |
+
+---
+
+## How It Works
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    Your Mac                                  │
+├─────────────────────────────────────────────────────────────┤
+│                                                              │
+│   Zoom/Meet/etc  ──→  Multi-Output Device  ──┬──→ Headphones│
+│                                              │               │
+│                                              └──→ BlackHole  │
+│                                                      │       │
+│   Your voice ──→ MacBook Microphone ──┐              │       │
+│                                       │              │       │
+│                                       ▼              ▼       │
+│                                    ┌─────────────────────┐   │
+│                                    │   FFmpeg (mixing)   │   │
+│                                    └──────────┬──────────┘   │
+│                                               │              │
+│                                               ▼              │
+│                                    ┌─────────────────────┐   │
+│                                    │   recording.m4a     │   │
+│                                    └──────────┬──────────┘   │
+│                                               │              │
+│                                               ▼              │
+│                                    ┌─────────────────────┐   │
+│                                    │  Whisper (local)    │   │
+│                                    └──────────┬──────────┘   │
+│                                               │              │
+│                                               ▼              │
+│                                    ┌─────────────────────┐   │
+│                                    │   transcript.txt    │   │
+│                                    └─────────────────────┘   │
+│                                                              │
+└─────────────────────────────────────────────────────────────┘
+
+              Then optionally: /analyze-meeting
+                               │
+                               ▼
+                    ┌─────────────────────┐
+                    │   Claude (AI)       │
+                    └──────────┬──────────┘
+                               │
+                               ▼
+                    ┌─────────────────────┐
+                    │    summary.md       │
+                    └─────────────────────┘
+```
+
+---
 
 ## Development
 
 ### Running Tests
 
 ```bash
-# Run all tests
+pip3 install -r requirements-dev.txt
 pytest
-
-# Run with coverage
-pytest --cov=src
-
-# Run specific test file
-pytest tests/test_storage.py
-
-# Watch mode (auto-rerun)
-ptw
 ```
 
-### Test Coverage
+### Project Structure
 
-The project follows TDD principles with comprehensive test coverage:
-- `test_storage.py` - File operations and folder management
-- `test_config.py` - Configuration loading/saving
-- `test_transcriber.py` - Whisper integration
-- `test_recorder.py` - Audio capture (mocked)
-- `test_app.py` - Menu bar application
-
-## Permissions
-
-The app requires the following macOS permissions:
-
-1. **Screen Recording** - Required for capturing system audio via ScreenCaptureKit
-2. **Microphone** (optional) - For capturing your voice
-3. **Accessibility** (optional) - For global hotkey support
-
-Grant permissions in System Settings > Privacy & Security.
-
-## Sample Output
-
-After running `/analyze-meeting`, a `summary.md` file is created:
-
-```markdown
-# Meeting: Project Standup
-**Date:** 2024-01-15 10:00 AM
-**Duration:** 23 minutes
-**Participants:** Alice, Bob, Charlie
-
-## Summary
-The team discussed Q1 roadmap priorities...
-
-## Key Points
-- Backend API migration is 80% complete
-- Design review scheduled for Thursday
-
-## Action Items
-- [ ] **Alice**: Finish API documentation by Friday
-- [ ] **Bob**: Schedule design review meeting
-- [ ] **Charlie**: Follow up with finance on budget
-
-## Decisions
-- Agreed to postpone mobile release to Q2
+```
+meeting-recorder/
+├── .claude/commands/        # Claude Code slash commands
+│   ├── analyze-meeting.md   # /analyze-meeting command
+│   └── cleanup-recordings.md
+├── src/
+│   ├── app.py              # Menu bar application
+│   ├── recorder.py         # Audio capture (FFmpeg + BlackHole)
+│   ├── transcriber.py      # Whisper transcription
+│   ├── storage.py          # File management
+│   └── config.py           # Configuration
+├── tests/                  # Test suite (87 tests)
+├── recordings/             # Your recordings (gitignored)
+├── requirements.txt
+└── README.md
+```
 
 ---
-*Generated by Meeting Recorder*
-```
 
-## Troubleshooting
+## Privacy
 
-### "Screen Recording permission required"
+- **All transcription is local** - audio never leaves your Mac
+- **No cloud services** for recording or transcription
+- **AI analysis** (optional) uses Claude via Claude Code
+- Recordings are stored locally in the `recordings/` folder
 
-Go to System Settings > Privacy & Security > Screen Recording and enable the terminal or Python app.
+---
 
-### Transcription is slow
+## Requirements
 
-Try a smaller Whisper model:
-```json
-{"whisper_model": "tiny"}
-```
+- **macOS 12.3+** (for audio APIs)
+- **Python 3.10+**
+- **~2GB disk space** (for Whisper model, downloaded on first use)
 
-### Audio not capturing
-
-Ensure you've granted Screen Recording permission and restarted the app.
+---
 
 ## License
 
