@@ -1,4 +1,4 @@
-"""Setup script for Meeting Recorder."""
+"""Setup script for Murmur."""
 
 from setuptools import setup, find_packages
 
@@ -6,14 +6,14 @@ with open("README.md", "r", encoding="utf-8") as f:
     long_description = f.read()
 
 setup(
-    name="meeting-recorder",
+    name="murmur",
     version="0.1.0",
-    author="Your Name",
-    author_email="your.email@example.com",
-    description="macOS menu bar app for recording and transcribing meetings",
+    author="Teis Jayaswal",
+    author_email="",
+    description="A macOS menu bar app that quietly records your meetings and transcribes them locally",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/yourusername/meeting-recorder",
+    url="https://github.com/TeisJayaswal/murmur",
     packages=find_packages(),
     classifiers=[
         "Development Status :: 3 - Alpha",
@@ -47,7 +47,7 @@ setup(
     },
     entry_points={
         "console_scripts": [
-            "meeting-recorder=src.app:main",
+            "murmur=src.app:main",
         ],
     },
 )

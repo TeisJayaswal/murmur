@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "meeting-recorder"
+name = "murmur"
 version = "0.1.0"
-description = "macOS menu bar app for recording and transcribing meetings"
+description = "A macOS menu bar app that quietly records your meetings and transcribes them locally"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
