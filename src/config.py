@@ -7,7 +7,7 @@ from typing import Any, Optional
 
 # Default values
 DEFAULT_HOTKEY = "cmd+shift+r"
-DEFAULT_WHISPER_MODEL = "base"
+DEFAULT_WHISPER_MODEL = "large-v3"
 DEFAULT_OUTPUT_DIR = "~/MeetingRecorder"
 
 # Valid Whisper model sizes
@@ -26,6 +26,8 @@ class Config:
     output_dir: str
     auto_transcribe: bool
     auto_analyze: bool
+    enable_diarization: bool  # Whether to identify speakers in transcripts
+    num_speakers: Optional[int]  # Number of speakers (None for auto-detect)
 
     def __post_init__(self):
         """Validate configuration after initialization."""
@@ -59,6 +61,8 @@ class Config:
             output_dir=data.get("output_dir", DEFAULT_OUTPUT_DIR),
             auto_transcribe=data.get("auto_transcribe", True),
             auto_analyze=data.get("auto_analyze", False),
+            enable_diarization=data.get("enable_diarization", False),
+            num_speakers=data.get("num_speakers", None),
         )
 
 
@@ -74,6 +78,8 @@ def get_default_config() -> Config:
         output_dir=DEFAULT_OUTPUT_DIR,
         auto_transcribe=True,
         auto_analyze=False,
+        enable_diarization=False,
+        num_speakers=None,
     )
 
 

@@ -31,9 +31,9 @@ class TestDefaultConfig:
         """Default hotkey should be cmd+shift+r."""
         assert DEFAULT_HOTKEY == "cmd+shift+r"
 
-    def test_default_whisper_model_is_base(self):
-        """Default Whisper model should be base."""
-        assert DEFAULT_WHISPER_MODEL == "base"
+    def test_default_whisper_model_is_large_v3(self):
+        """Default Whisper model should be large-v3."""
+        assert DEFAULT_WHISPER_MODEL == "large-v3"
 
     def test_default_auto_transcribe_is_true(self):
         """Auto-transcribe should be enabled by default."""
@@ -105,6 +105,8 @@ class TestSaveConfig:
             output_dir=str(config_dir / "recordings"),
             auto_transcribe=False,
             auto_analyze=True,
+            enable_diarization=True,
+            num_speakers=3,
         )
 
         save_config(config, config_dir)
@@ -119,6 +121,8 @@ class TestSaveConfig:
         assert saved["whisper_model"] == "small"
         assert saved["auto_transcribe"] is False
         assert saved["auto_analyze"] is True
+        assert saved["enable_diarization"] is True
+        assert saved["num_speakers"] == 3
 
     def test_creates_directory_if_missing(self, temp_dir):
         """Should create config directory if it doesn't exist."""
@@ -138,6 +142,8 @@ class TestSaveConfig:
             output_dir="/new/path",
             auto_transcribe=True,
             auto_analyze=True,
+            enable_diarization=False,
+            num_speakers=None,
         )
 
         save_config(new_config, sample_config.parent)
@@ -158,6 +164,8 @@ class TestConfigClass:
             output_dir="~/MeetingRecorder",
             auto_transcribe=True,
             auto_analyze=False,
+            enable_diarization=False,
+            num_speakers=None,
         )
 
         assert hasattr(config, "hotkey")
@@ -165,6 +173,8 @@ class TestConfigClass:
         assert hasattr(config, "output_dir")
         assert hasattr(config, "auto_transcribe")
         assert hasattr(config, "auto_analyze")
+        assert hasattr(config, "enable_diarization")
+        assert hasattr(config, "num_speakers")
 
     def test_config_to_dict(self):
         """Config should be convertible to dict."""
@@ -174,6 +184,8 @@ class TestConfigClass:
             output_dir="~/MeetingRecorder",
             auto_transcribe=True,
             auto_analyze=False,
+            enable_diarization=True,
+            num_speakers=2,
         )
 
         d = config.to_dict()
@@ -181,6 +193,8 @@ class TestConfigClass:
         assert d["hotkey"] == "cmd+shift+r"
         assert d["whisper_model"] == "base"
         assert d["output_dir"] == "~/MeetingRecorder"
+        assert d["enable_diarization"] is True
+        assert d["num_speakers"] == 2
 
     def test_config_from_dict(self):
         """Config should be creatable from dict."""
@@ -216,6 +230,8 @@ class TestValidWhisperModels:
             output_dir="~/test",
             auto_transcribe=True,
             auto_analyze=False,
+            enable_diarization=False,
+            num_speakers=None,
         )
         assert config.whisper_model == "small"
 
@@ -228,4 +244,6 @@ class TestValidWhisperModels:
                 output_dir="~/test",
                 auto_transcribe=True,
                 auto_analyze=False,
+                enable_diarization=False,
+                num_speakers=None,
             )
